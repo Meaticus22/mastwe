@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Crect x='5' y='6' width='22' height='21' rx='3' fill='none' stroke='%23FFD60A' stroke-width='2.5'/%3E%3Cline x1='5' y1='11' x2='27' y2='11' stroke='%23FFD60A' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="bar">
+    <button id="prev" aria-label="Previous" title="Previous">&lsaquo;</button>
+    <h1 id="viewTitle" aria-live="polite"></h1>
+    <button id="next" aria-label="Next" title="Next">&rsaquo;</button>
+  </header>
+  <nav class="views" aria-label="Calendar view">
+    <button id="tabDay" data-view="day" type="button">day</button>
+    <button id="tabWeek" data-view="week" type="button">week</button>
+    <button id="tabMonth" data-view="month" type="button" class="active">month</button>
+    <button id="tabYear" data-view="year" type="button">year</button>
+    <button id="tabStats" data-view="stats" type="button">stats</button>
+  </nav>
+
+  <section id="view-month" aria-label="Month view">
+    <div class="wb-row">
+      <div class="wb-cal">
+        <div class="weekdays" aria-hidden="true">
+          <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+        </div>
+        <div id="grid" class="grid" role="grid" aria-label="Monthly calendar"></div>
+      </div>
+      <aside id="wbNotes" class="wb-notes" hidden>
+        <div class="wb-notes-title">notes</div>
+        <textarea id="wbNotesText" placeholder="class times, reminders, anything&hellip;" aria-label="Whiteboard notes"></textarea>
+      </aside>
+    </div>
+    <div id="quote" class="quote" aria-live="polite"></div>
+  </section>
+
+  <section id="view-week" aria-label="Week view" hidden>
+    <div id="weekGrid" class="week-grid"></div>
+    <section id="deadlines" class="deadlines" aria-label="Exams and deadlines">
+      <h2>exams &amp; deadlines</h2>
+      <div id="deadlineHero" class="deadline-hero" hidden></div>
+      <ul id="deadlineList" class="deadline-list"></ul>
+      <form id="deadlineForm" class="add-form" autocomplete="off">
+        <input id="deadlineTitle" type="text" placeholder="Exam or deadline&hellip;" maxlength="120" required>
+        <div class="row">
+          <input id="deadlineDate" type="date" required>
+          <button type="submit" class="add-btn" id="deadlineSubmit">add</button>
+          <button type="button" class="cancel-btn" id="deadlineCancel" hidden>cancel</button>
+        </div>
+      </form>
+    </section>
+  </section>
+
+  <section id="view-day" aria-label="Day view" hidden>
+    <div class="day-wrap">
+      <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+      <div id="dayProgress" class="day-progress" hidden></div>
+      <ul id="dayList" class="drows"></ul>
+      <div id="dayCompleteCard" class="day-complete" hidden>
+        <div class="dc-emoji" aria-hidden="true">🎉</div>
+        <div class="dc-title">day complete!</div>
+        <div class="dc-sub">everything's checked off — nice work.</div>
+        <button type="button" class="ghost-btn" id="showCompletedBtn">show completed tasks</button>
+      </div>
+      <form id="dayForm" class="add-form" autocomplete="off">
+        <input id="dayTitle" type="text" placeholder="Todo&hellip;" maxlength="120" required>
+        <div class="row">
+          <input id="dayTime" type="time" value="09:00" title="Time">
+          <label class="remind-label">remind me
+            <select id="dayRemind" title="Reminder">
+              <option value="0" selected>at time</option>
+              <option value="5">5 min before</option>
+              <option value="15">15 min before</option>
+              <option value="30">30 min before</option>
+              <option value="60">1 hour before</option>
+              <option value="1440">1 day before</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <button type="submit" class="add-btn" id="daySubmit">add</button>
+          <button type="button" class="cancel-btn" id="dayCancel" hidden>cancel</button>
+          <div class="seg" id="dayPriSeg" role="group" aria-label="Priority">
+            <button type="button" class="seg-btn active" data-pri="">none</button>
+            <button type="button" class="seg-btn" data-pri="low">low</button>
+            <button type="button" class="seg-btn" data-pri="medium">med</button>
+            <button type="button" class="seg-btn" data-pri="high">high</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="view-year" aria-label="Year view" hidden>
+    <div id="yearGrid" class="year-grid"></div>
+  </section>
+
+  <section id="view-stats" aria-label="Stats view" hidden>
+    <div class="stats-wrap">
+      <div class="stats-layout">
+        <div class="stats-block stats-main">
+          <div class="stats-block-head">
+            <button type="button" class="toggle-pill" id="compareToggle" aria-pressed="false">compare days</button>
+          </div>
+          <div class="graph-wrap">
+            <div id="statsVolumeGraph" class="stats-graph"></div>
+            <div class="graph-tip" id="graphTip" hidden></div>
+          </div>
+          <div class="stats-legend" id="statsVolumeLegend">— last 7 days&ensp;·&ensp;– – previous 7 days&ensp;·&ensp;click a dot for that day's sessions</div>
+        </div>
+        <aside class="stats-side">
+          <div id="statsBrief" hidden></div>
+          <div id="statsList"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-timer" aria-label="Timer view" hidden>
+    <div class="timer-page">
+      <button type="button" class="ghost-btn timer-back" id="timerBackBtn">← back</button>
+      <div class="modal-card timer-card" aria-label="Focus timer">
+        <div class="timer-doodle" id="timerDoodle" aria-hidden="true"></div>
+        <div class="timer-phase" id="timerPhase">focus</div>
+        <div class="timer-title" id="timerTitle">task</div>
+        <div class="timer-clock" id="timerClock">00:00</div>
+        <div class="timer-cycles" id="timerCycles"></div>
+        <div class="seg timer-modes" id="timerModeSeg" role="group" aria-label="Timer mode">
+          <button type="button" class="seg-btn active" data-tmode="focus">focus</button>
+          <button type="button" class="seg-btn" data-tmode="pomodoro">pomodoro</button>
+        </div>
+        <div class="timer-controls">
+          <button type="button" class="add-btn" id="timerMainBtn">start</button>
+          <button type="button" class="ghost-btn" id="timerLogBtn">log it</button>
+          <button type="button" class="ghost-btn" id="timerDiscardBtn">discard</button>
+        </div>
+        <div class="timer-break" id="timerBreakRow" hidden>
+          <span class="tb-label">break</span>
+          <input id="breakInput" class="settings-input break-input" placeholder="5:00" inputmode="numeric" autocomplete="off" aria-label="Break length, minutes colon seconds">
+          <button type="button" class="ghost-btn" id="timerBreakBtn">take a break</button>
+        </div>
+        <div class="timer-tools">
+          <button type="button" class="ghost-btn" id="timerFloatBtn">float</button>
+          <button type="button" class="ghost-btn" id="timerFsBtn">fullscreen</button>
+        </div>
+        <div class="timer-hint">space to pause · b for break · f for fullscreen</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <button id="syncBtn" type="button">sync</button>
+    <span class="dot">·</span>
+    <button id="themeBtn" type="button">light</button>
+    <span class="dot">·</span>
+    <button id="settingsBtn" type="button" aria-label="Settings" title="Settings">&#9881;&#65038;</button>
+  </footer>
+</main>
+
+<div id="settingsModal" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal-head">
+      <span class="modal-title">settings</span>
+      <button id="closeSettings" class="modal-x" type="button" aria-label="Close settings">&times;</button>
+    </div>
+    <div class="set-section">
+      <div class="settings-title">accent color</div>
+      <div id="accentSwatches" class="swatches"></div>
+    </div>
+    <div class="set-section">
+      <div class="settings-title">font color</div>
+      <div id="fontColorSwatches" class="swatches"></div>
+      <div class="gf-note">One color for every mode and theme. Pick “default” to go back.</div>
+    </div>
+    <div class="set-section">
+      <div class="settings-title">custom doodle</div>
+      <div class="gf-row">
+        <input id="doodleUrl" class="settings-input" placeholder="Image URL (png/jpg)…" autocomplete="off" aria-label="Doodle image URL">
+        <button id="doodleSet" class="ghost-btn" type="button">set</button>
+      </div>
+      <div class="gf-row">
+        <label class="ghost-btn doodle-upload">upload png/jpg<input id="doodleFile" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+        <button id="doodleClear" class="ghost-btn" type="button">clear</button>
+      </div>
+      <div class="gf-note">Replaces the seasonal doodle next to the title, everywhere. Kept small on purpose.</div>
+    </div>
+    <div class="set-section" id="fontSection">
+      <div class="settings-title">font</div>
+      <select id="fontSelect" class="settings-select" aria-label="Font"></select>
+    </div>
+    <div class="set-section" id="wbFontSection">
+      <div class="settings-title">whiteboard font</div>
+      <select id="wbFontSelect" class="settings-select" aria-label="Whiteboard font"></select>
+    </div>
+    <div class="set-section">
+      <div class="settings-title">google fonts</div>
+      <div class="gf-row">
+        <input id="gfInput" class="settings-input" list="gfList" placeholder="Search Google Fonts…" autocomplete="off" aria-label="Search Google Fonts">
+        <datalist id="gfList"></datalist>
+        <button id="gfAdd" class="ghost-btn" type="button">add</button>
+      </div>
+      <div id="gfAdded" class="gf-added"></div>
+      <div class="gf-note">Downloaded once from Google Fonts and stored on this device.</div>
+    </div>
+    <div class="set-section">
+      <div class="settings-title">corners</div>
+      <div class="seg" id="cornerSeg">
+        <button type="button" class="seg-btn" data-corners="square">square</button>
+        <button type="button" class="seg-btn" data-corners="round">round</button>
+      </div>
+    </div>
+    <div class="set-section">
+      <div class="settings-title">month style</div>
+      <div class="seg" id="monthStyleSeg">
+        <button type="button" class="seg-btn" data-monthstyle="classic">classic</button>
+        <button type="button" class="seg-btn" data-monthstyle="whiteboard">whiteboard</button>
+      </div>
+    </div>
+    <div class="set-section">
+      <label class="settings-check"><input type="checkbox" id="seasonsToggle" checked> seasonal title</label>
+      <label class="settings-check"><input type="checkbox" id="quotesToggle" checked> motivational quotes</label>
+      <label class="settings-check"><input type="checkbox" id="timesToggle" checked> show times</label>
+    </div>
+    <div class="set-section">
+      <div class="settings-title">tutorial</div>
+      <div class="backup-row">
+        <button id="replayTutorial" type="button" class="ghost-btn">replay the tutorial</button>
+      </div>
+      <div class="gf-note">The tutorial also appears on its own the first time Amber Tab is installed — never on an update.</div>
+    </div>
+    <div class="set-section">
+      <div class="settings-title">backup</div>
+      <div class="backup-row">
+        <button id="exportBtn" type="button" class="ghost-btn">export</button>
+        <button id="importBtn" type="button" class="ghost-btn">import</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tutorialOverlay" class="modal-backdrop tut-backdrop" hidden>
+  <div class="modal-card tut-card" role="dialog" aria-modal="true" aria-label="Welcome to Amber Tab">
+    <div class="modal-head">
+      <span class="modal-title" id="tutHeadTitle">welcome to amber tab</span>
+      <button id="tutSkip" class="modal-x" type="button" aria-label="Skip tutorial">&times;</button>
+    </div>
+    <div id="tutTitle" class="tut-title"></div>
+    <div id="tutBody" class="tut-body"></div>
+    <div class="tut-foot">
+      <span id="tutDots" class="tut-dots" aria-hidden="true"></span>
+      <span class="tut-nav">
+        <button id="tutBack" type="button" class="ghost-btn">back</button>
+        <button id="tutNext" type="button" class="add-btn">next</button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<aside id="syncPanel" class="panel" hidden aria-label="Canvas sync settings">
+  <div class="panel-head">
+    <h2>canvas sync</h2>
+    <button id="closeSync" aria-label="Close">&times;</button>
+  </div>
+  <label class="sync-label">feed url
+    <input id="feedUrl" type="url" placeholder="https://canvas.yourschool.edu/feeds/calendars/…ics" autocomplete="off" spellcheck="false">
+  </label>
+  <div class="row">
+    <button id="saveFeed" class="add-btn" type="button">save</button>
+    <button id="syncNowBtn" class="ghost-btn" type="button">sync now</button>
+    <button id="clearFeed" class="ghost-btn danger" type="button">disconnect</button>
+  </div>
+  <div id="syncStatus" class="sync-status"></div>
+  <h3 class="sync-h">courses</h3>
+  <ul id="courseList" class="course-list"></ul>
+  <h3 class="sync-h">types</h3>
+  <ul id="typeList" class="course-list"></ul>
+  <div id="hiddenSection" hidden>
+    <h3 class="sync-h">hidden</h3>
+    <ul id="hiddenList" class="course-list"></ul>
+  </div>
+  <p class="sync-note">Works with any school's calendar feed (Canvas or another LMS) — paste the .ics feed URL your school gives you. The feed URL is secret — it stays on this device and is only used to fetch your assignments.</p>
+</aside>
+
+<aside id="panel" class="panel" hidden aria-label="Day details">
+  <div class="panel-head">
+    <h2 id="panelDate"></h2>
+    <button id="closePanel" aria-label="Close">&times;</button>
+  </div>
+  <ul id="itemList" class="items"></ul>
+  <form id="addForm" class="add-form" autocomplete="off">
+    <input id="titleInput" type="text" placeholder="Event or todo&hellip;" maxlength="120" required>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Type">
+        <button type="button" id="kindEvent" class="seg-btn active">event</button>
+        <button type="button" id="kindTodo" class="seg-btn">todo</button>
+      </div>
+      <input id="timeInput" type="time" value="09:00" title="Time">
+      <input id="dateInput" type="date" title="Move to date" hidden>
+    </div>
+    <div class="row">
+      <label class="remind-label">remind me
+        <select id="remindSelect" title="Reminder">
+          <option value="0" selected>at time</option>
+          <option value="5">5 min before</option>
+          <option value="15">15 min before</option>
+          <option value="30">30 min before</option>
+          <option value="60">1 hour before</option>
+          <option value="1440">1 day before</option>
+        </select>
+      </label>
+      <button type="submit" class="add-btn" id="panelSubmit">add</button>
+      <button type="button" class="cancel-btn" id="panelCancel" hidden>cancel</button>
+    </div>
+  </form>
+</aside>
+<script src="app.js"></script>
+</body>
+</html>
